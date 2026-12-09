@@ -1,7 +1,7 @@
 
 #!/bin/bash
 
-set -e
+set -euo pipefail
 
 echo "================================"
 echo "       AI VIDEO STUDIO"
@@ -14,8 +14,9 @@ echo "[1/4] Checking Node.js..."
 node --version
 npm --version
 
-echo "[2/4] Checking Remotion..."
-npx remotion --version
+echo "[2/4] Checking Remotion installation..."
+node -e "console.log('Remotion CLI:', require('@remotion/cli/package.json').version)"
+node -e "console.log('Remotion:', require('remotion/package.json').version)"
 
 echo "[3/4] Rendering video..."
 
@@ -35,8 +36,8 @@ if [ ! -s /studio/output/remotion-video.mp4 ]; then
   exit 1
 fi
 
-ls -lh /studio/output/remotion-video.mp4
-
 echo "================================"
 echo "       RENDER COMPLETED"
 echo "================================"
+
+ls -lh /studio/output/remotion-video.mp4
