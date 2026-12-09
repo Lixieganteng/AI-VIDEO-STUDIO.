@@ -1,17 +1,17 @@
 
 import React from "react";
-import { ThreeCanvas } from "@remotion/three";
+import { ThreeCanvas as RemotionThreeCanvas } from "@remotion/three";
 import { Icosahedron } from "@react-three/drei";
 
 type Props = {
   frame: number;
 };
 
-export const ThreeScene: React.FC<Props> = ({ frame }) => {
+export const ThreeCanvas: React.FC<Props> = ({ frame }) => {
   const rotation = frame / 30;
 
   return (
-    <ThreeCanvas
+    <RemotionThreeCanvas
       width={500}
       height={500}
       camera={{ position: [0, 0, 5], fov: 45 }}
@@ -29,6 +29,6 @@ export const ThreeScene: React.FC<Props> = ({ frame }) => {
           metalness={0.35}
         />
       </Icosahedron>
-    </ThreeCanvas>
+    </RemotionThreeCanvas>
   );
 };
