@@ -1,30 +1,42 @@
 
 #!/bin/bash
 
-set -e
+set -euo pipefail
 
 echo "================================"
-echo "      AI VIDEO STUDIO"
-echo "      BLENDER RENDER ENGINE"
+echo "       AI VIDEO STUDIO"
+echo "       BLENDER RENDER ENGINE"
 echo "================================"
 
-mkdir -p /studio/output/frames
+mkdir -p /studio/output
 
-echo "[1/3] Checking Blender..."
+# Remove previous render frames
+rm -f /studio/output/frame_*.png
+rm -f /studio/output/blender-video.mp4
+
+echo "[1/4] Checking Blender..."
 blender --version
 
-echo "[2/3] Rendering Blender animation..."
+echo "[2/4] Rendering animation..."
 
 blender \
   --background \
+  --python-exit-code 1 \
   --python /studio/blender/scripts/create_scene.py \
-  --render-anim \
-  --python-exit-code 1
+  --render-anim
 
-echo "[3/3] Encoding video with FFmpeg..."
+echo "[3/4] Checking rendered frames..."
+
+if ! ls /studio/output/frame_*.png >/dev/null 2>&1; then
+  echo "ERROR: Blender did not generate any frames."
+  exit 1
+fi
+
+echo "[4/4] Encoding MP4 with FFmpeg..."
 
 ffmpeg -y \
   -framerate 30 \
+  -start_number 1 \
   -i /studio/output/frame_%04d.png \
   -c:v libx264 \
   -preset veryfast \
@@ -33,8 +45,13 @@ ffmpeg -y \
   -movflags +faststart \
   /studio/output/blender-video.mp4
 
+if [ ! -s /studio/output/blender-video.mp4 ]; then
+  echo "ERROR: MP4 output was not created."
+  exit 1
+fi
+
 echo "================================"
-echo "       RENDER COMPLETED"
+echo "       BLENDER RENDER DONE"
 echo "================================"
 
 ls -lh /studio/output/blender-video.mp4
