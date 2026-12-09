@@ -36,9 +36,14 @@ jobs:
             --password-stdin
 
       - name: Pull AI Video Studio image
+        shell: bash
         run: |
-          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:latest"
+          REPO_LOWER=$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')
+          IMAGE="ghcr.io/${REPO_LOWER}:latest"
+
+          echo "Using image: $IMAGE"
           docker pull "$IMAGE"
+
           echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
 
       - name: Render Blender
