@@ -1,0 +1,23 @@
+
+{
+  "project_name": "My First Animation",
+  "engine": "remotion",
+  "output": {
+    "format": "mp4",
+    "width": 720,
+    "height": 1280,
+    "fps": 30,
+    "duration_seconds": 5,
+    "codec": "h264",
+    "quality": "high"
+  },
+  "render": {
+    "blender": true,
+    "remotion": true,
+    "threejs": true
+  },
+  "paths": {
+    "output": "/studio/output",
+    "assets": "/studio/assets"
+  }
+}
