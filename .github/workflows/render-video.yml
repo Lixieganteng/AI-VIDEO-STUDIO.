@@ -1,0 +1,56 @@
+
+name: AI Video Studio Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      engine:
+        description: "Pilih mesin render"
+        required: true
+        type: choice
+        options:
+          - all
+          - blender
+          - remotion
+        default: all
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Pull AI Video Studio image
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:latest"
+          docker pull "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      - name: Render Blender
+        if: inputs.engine == 'all' || inputs.engine == 'blender'
+        run: |
+          docker run --rm \
+            -v "$PWD:/studio" \
+            "$IMAGE" \
+            bash /studio/scripts/render_blender.sh
+
+      - name: Render Remotion
+        if: inputs.engine == 'all' || inputs.engine == 'remotion'
+        run: |
+          docker run --rm \
+            -v "$PWD:/studio" \
+            "$IMAGE" \
+            bash /studio/scripts/render_remotion.sh
+
+      - name: Upload video results
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-video-studio-output
+          path: output/
+          if-no-files-found: error
