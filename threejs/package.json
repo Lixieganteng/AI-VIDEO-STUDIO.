@@ -1,0 +1,13 @@
+
+{
+  "name": "ai-video-studio-threejs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check src/index.js"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}
