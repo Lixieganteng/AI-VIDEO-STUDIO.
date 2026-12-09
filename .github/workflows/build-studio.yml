@@ -9,6 +9,8 @@ on:
       - master
     paths:
       - Dockerfile
+      - remotion/package.json
+      - threejs/package.json
       - .github/workflows/build-studio.yml
 
 permissions:
@@ -23,9 +25,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set lowercase image name
+      - name: Set Docker image name
+        shell: bash
         run: |
-          echo "IMAGE_NAME=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+          REPO_LOWER=$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]' | tr -d '.')
+          IMAGE_NAME="ghcr.io/${REPO_LOWER}"
+          echo "IMAGE_NAME=$IMAGE_NAME" >> "$GITHUB_ENV"
+          echo "Building: $IMAGE_NAME:latest"
 
       - name: Login to GitHub Container Registry
         run: |
@@ -44,5 +50,5 @@ jobs:
       - name: Build summary
         run: |
           echo "## AI Video Studio" >> "$GITHUB_STEP_SUMMARY"
-          echo "Docker image built and pushed:" >> "$GITHUB_STEP_SUMMARY"
+          echo "Docker image successfully built:" >> "$GITHUB_STEP_SUMMARY"
           echo "$IMAGE_NAME:latest" >> "$GITHUB_STEP_SUMMARY"
