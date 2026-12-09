@@ -6,9 +6,8 @@ ENV PYTHONUNBUFFERED=1
 
 WORKDIR /studio
 
-# =====================================
-# 1. INSTALL SYSTEM ENGINES
-# =====================================
+# Install Blender, FFmpeg, Python, Chromium dependencies,
+# and OpenGL/EGL libraries required by Blender.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     blender \
     ffmpeg \
@@ -33,11 +32,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libcairo2 \
     libatspi2.0-0 \
     libgtk-3-0 \
+    libegl1 \
+    libgl1 \
+    libgles2 \
     && rm -rf /var/lib/apt/lists/*
 
-# =====================================
-# 2. CREATE STUDIO FOLDERS
-# =====================================
+# Create studio directories
 RUN mkdir -p \
     /studio/blender/scripts \
     /studio/remotion/src \
@@ -47,33 +47,21 @@ RUN mkdir -p \
     /studio/output \
     /studio/projects
 
-# =====================================
-# 3. INSTALL REMOTION
-# =====================================
+# Install Remotion dependencies
 COPY remotion/package.json /studio/remotion/package.json
 COPY remotion/tsconfig.json /studio/remotion/tsconfig.json
 
 WORKDIR /studio/remotion
-
 RUN npm install
-
-# =====================================
-# 4. INSTALL REMOTION BROWSER
-# =====================================
 RUN npx remotion browser ensure
 
-# =====================================
-# 5. INSTALL THREE.JS
-# =====================================
+# Install Three.js dependencies
 COPY threejs/package.json /studio/threejs/package.json
 
 WORKDIR /studio/threejs
-
 RUN npm install
 
-# =====================================
-# 6. COPY PROJECT FILES
-# =====================================
+# Copy all studio source files
 WORKDIR /studio
 
 COPY blender/ /studio/blender/
@@ -82,14 +70,9 @@ COPY threejs/ /studio/threejs/
 COPY scripts/ /studio/scripts/
 COPY projects/ /studio/projects/
 
-# =====================================
-# 7. MAKE SCRIPTS EXECUTABLE
-# =====================================
+# Make shell scripts executable
 RUN chmod +x /studio/scripts/*.sh
 
-# =====================================
-# 8. DEFAULT WORKING DIRECTORY
-# =====================================
 WORKDIR /studio
 
 CMD ["bash"]
