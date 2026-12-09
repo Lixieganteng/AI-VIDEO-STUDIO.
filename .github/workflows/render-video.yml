@@ -1,18 +1,8 @@
 
-name: AI Video Studio Render
+name: Render AI Video
 
 on:
   workflow_dispatch:
-    inputs:
-      engine:
-        description: "Pilih mesin render"
-        required: true
-        type: choice
-        options:
-          - all
-          - blender
-          - remotion
-        default: all
 
 permissions:
   contents: read
@@ -26,51 +16,31 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Prepare output folder
-        run: mkdir -p output
+      - name: Set image name
+        run: |
+          REPO_LOWER=$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]' | sed 's/\.$//')
+          IMAGE="ghcr.io/${REPO_LOWER}:latest"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+          echo "Using image: $IMAGE"
 
-      - name: Login to GitHub Container Registry
+      - name: Login to GHCR
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io \
             -u "${{ github.actor }}" \
             --password-stdin
 
-      - name: Pull AI Video Studio image
-        shell: bash
-        run: |
-          REPO_LOWER=$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')
-          IMAGE="ghcr.io/${REPO_LOWER}:latest"
+      - name: Pull studio image
+        run: docker pull "$IMAGE"
 
-          echo "Using image: $IMAGE"
-          docker pull "$IMAGE"
-
-          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
-
-      - name: Render Blender
-        if: inputs.engine == 'all' || inputs.engine == 'blender'
+      - name: Render with Remotion
         run: |
           docker run --rm \
-            -v "$PWD/blender:/studio/blender" \
-            -v "$PWD/scripts:/studio/scripts" \
-            -v "$PWD/assets:/studio/assets" \
-            -v "$PWD/output:/studio/output" \
-            "$IMAGE" \
-            bash /studio/scripts/render_blender.sh
-
-      - name: Render Remotion
-        if: inputs.engine == 'all' || inputs.engine == 'remotion'
-        run: |
-          docker run --rm \
-            -v "$PWD/remotion/src:/studio/remotion/src" \
-            -v "$PWD/scripts:/studio/scripts" \
-            -v "$PWD/assets:/studio/assets" \
-            -v "$PWD/output:/studio/output" \
+            -v "${{ github.workspace }}/output:/studio/output" \
             "$IMAGE" \
             bash /studio/scripts/render_remotion.sh
 
-      - name: Upload video results
+      - name: Upload MP4
         uses: actions/upload-artifact@v4
         with:
-          name: ai-video-studio-output
-          path: output/
-          if-no-files-found: error
+          name: rendered-video
+          path: output/remotion-video.mp4
