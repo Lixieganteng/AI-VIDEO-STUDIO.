@@ -1,5 +1,5 @@
 
-name: Render AI Video
+name: Render AI Video - Blender
 
 on:
   workflow_dispatch:
@@ -32,15 +32,17 @@ jobs:
       - name: Pull studio image
         run: docker pull "$IMAGE"
 
-      - name: Render with Remotion
+      - name: Render Blender animation
         run: |
+          mkdir -p output
           docker run --rm \
             -v "${{ github.workspace }}/output:/studio/output" \
             "$IMAGE" \
-            bash /studio/scripts/render_remotion.sh
+            bash /studio/scripts/render_blender.sh
 
       - name: Upload MP4
         uses: actions/upload-artifact@v4
         with:
-          name: rendered-video
-          path: output/remotion-video.mp4
+          name: blender-3d-video
+          path: output/blender-video.mp4
+          if-no-files-found: error
