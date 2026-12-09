@@ -16,18 +16,16 @@ for datablocks in (bpy.data.materials, bpy.data.curves, bpy.data.cameras, bpy.da
     pass
 
 scene = bpy.context.scene
-# Stable headless rendering: CPU Cycles (no GPU/display required)
-scene.render.engine = "CYCLES"
-scene.cycles.device = "CPU"
-scene.cycles.samples = 8
-# Disable denoising explicitly: this Blender build has no OpenImageDenoiser (OIDN).
-scene.cycles.use_denoising = False
-for view_layer in scene.view_layers:
-    view_layer.cycles.use_denoising = False
-scene.cycles.max_bounces = 3
-scene.cycles.diffuse_bounces = 2
-scene.cycles.glossy_bounces = 2
-scene.cycles.transparent_max_bounces = 2
+# Stable headless rendering with Eevee.
+# The Blender 3.4.1 package in the current Docker image was built
+# without OpenImageDenoiser (OIDN), so Cycles can fail during setup.
+# Eevee avoids the OIDN dependency and renders on the GitHub Actions CPU.
+scene.render.engine = "BLENDER_EEVEE"
+scene.eevee.use_gtao = True
+scene.eevee.gtao_distance = 3
+scene.eevee.gtao_factor = 1.25
+scene.eevee.use_soft_shadows = True
+scene.eevee.taa_render_samples = 64
 
 # Limit CPU threads to keep GitHub Actions memory usage predictable
 scene.render.threads_mode = "FIXED"
@@ -341,4 +339,4 @@ import os
 os.makedirs("/studio/output", exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath="/studio/output/ai-video-studio-clay-scene.blend")
 print("AI VIDEO STUDIO: clay 3D scene created successfully.")
-print("Render engine: Cycles CPU | Samples: 8 | Frames: 150")
+print("Render engine: Eevee | TAA Samples: 64 | Frames: 150")
