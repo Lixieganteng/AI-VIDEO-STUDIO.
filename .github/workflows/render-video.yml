@@ -26,6 +26,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Prepare output folder
+        run: mkdir -p output
+
       - name: Pull AI Video Studio image
         run: |
           IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:latest"
@@ -36,7 +39,10 @@ jobs:
         if: inputs.engine == 'all' || inputs.engine == 'blender'
         run: |
           docker run --rm \
-            -v "$PWD:/studio" \
+            -v "$PWD/blender:/studio/blender" \
+            -v "$PWD/scripts:/studio/scripts" \
+            -v "$PWD/assets:/studio/assets" \
+            -v "$PWD/output:/studio/output" \
             "$IMAGE" \
             bash /studio/scripts/render_blender.sh
 
@@ -44,7 +50,10 @@ jobs:
         if: inputs.engine == 'all' || inputs.engine == 'remotion'
         run: |
           docker run --rm \
-            -v "$PWD:/studio" \
+            -v "$PWD/remotion/src:/studio/remotion/src" \
+            -v "$PWD/scripts:/studio/scripts" \
+            -v "$PWD/assets:/studio/assets" \
+            -v "$PWD/output:/studio/output" \
             "$IMAGE" \
             bash /studio/scripts/render_remotion.sh
 
