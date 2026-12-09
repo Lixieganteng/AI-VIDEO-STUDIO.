@@ -16,10 +16,19 @@ for datablocks in (bpy.data.materials, bpy.data.curves, bpy.data.cameras, bpy.da
     pass
 
 scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE"
-scene.eevee.use_gtao = True
-scene.eevee.gtao_distance = 3
-scene.eevee.gtao_factor = 1.25
+# Stable headless rendering: CPU Cycles (no GPU/display required)
+scene.render.engine = "CYCLES"
+scene.cycles.device = "CPU"
+scene.cycles.samples = 8
+scene.cycles.use_denoising = True
+scene.cycles.max_bounces = 3
+scene.cycles.diffuse_bounces = 2
+scene.cycles.glossy_bounces = 2
+scene.cycles.transparent_max_bounces = 2
+
+# Limit CPU threads to keep GitHub Actions memory usage predictable
+scene.render.threads_mode = "FIXED"
+scene.render.threads = 2
 scene.render.resolution_x = 720
 scene.render.resolution_y = 1280
 scene.render.resolution_percentage = 100
@@ -100,7 +109,6 @@ def cube(name, loc, scale, mat, bevel=0.12):
         mod = obj.modifiers.new("Soft rounded edges", "BEVEL")
         mod.width = bevel
         mod.segments = 3
-        obj.modifiers.new("Weighted corner normals", "WEIGHTED_NORMAL")
     return obj
 
 def rod(name, start, end, radius, mat, vertices=16):
@@ -318,7 +326,7 @@ world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.45
 
 # Set frame and render quality
 scene.frame_set(1)
-scene.render.image_settings.color_mode = "RGBA"
+scene.render.image_settings.color_mode = "RGB"
 scene.render.resolution_percentage = 100
 scene.render.filepath = "/studio/output/frame_"
 scene.camera.data.dof.use_dof = True
@@ -326,5 +334,8 @@ scene.camera.data.dof.focus_object = root
 scene.camera.data.dof.aperture_fstop = 8
 
 # Save project for inspection and render animation
+import os
+os.makedirs("/studio/output", exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath="/studio/output/ai-video-studio-clay-scene.blend")
 print("AI VIDEO STUDIO: clay 3D scene created successfully.")
+print("Render engine: Cycles CPU | Samples: 8 | Frames: 150")
