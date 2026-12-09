@@ -20,7 +20,10 @@ scene = bpy.context.scene
 scene.render.engine = "CYCLES"
 scene.cycles.device = "CPU"
 scene.cycles.samples = 8
+# Disable denoising explicitly: this Blender build has no OpenImageDenoiser (OIDN).
 scene.cycles.use_denoising = False
+for view_layer in scene.view_layers:
+    view_layer.cycles.use_denoising = False
 scene.cycles.max_bounces = 3
 scene.cycles.diffuse_bounces = 2
 scene.cycles.glossy_bounces = 2
