@@ -6,13 +6,17 @@ ENV PYTHONUNBUFFERED=1
 
 WORKDIR /studio
 
-# Install system engines and browser dependencies
+# =====================================
+# 1. INSTALL SYSTEM ENGINES
+# =====================================
 RUN apt-get update && apt-get install -y --no-install-recommends \
     blender \
     ffmpeg \
     python3 \
-    fonts-dejavu-core \
+    python3-pip \
+    bash \
     ca-certificates \
+    fonts-dejavu-core \
     libnss3 \
     libatk1.0-0 \
     libatk-bridge2.0-0 \
@@ -31,29 +35,61 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libgtk-3-0 \
     && rm -rf /var/lib/apt/lists/*
 
-# Prepare studio folders
+# =====================================
+# 2. CREATE STUDIO FOLDERS
+# =====================================
 RUN mkdir -p \
-    /studio/blender \
-    /studio/remotion \
-    /studio/threejs \
+    /studio/blender/scripts \
+    /studio/remotion/src \
+    /studio/threejs/src \
     /studio/scripts \
     /studio/assets \
     /studio/output \
     /studio/projects
 
-# Install Remotion dependencies
+# =====================================
+# 3. INSTALL REMOTION
+# =====================================
 COPY remotion/package.json /studio/remotion/package.json
+COPY remotion/tsconfig.json /studio/remotion/tsconfig.json
 
-RUN cd /studio/remotion && npm install
+WORKDIR /studio/remotion
 
-# Install Remotion browser
-RUN cd /studio/remotion && npx remotion browser ensure
+RUN npm install
 
-# Install standalone Three.js dependencies
+# =====================================
+# 4. INSTALL REMOTION BROWSER
+# =====================================
+RUN npx remotion browser ensure
+
+# =====================================
+# 5. INSTALL THREE.JS
+# =====================================
 COPY threejs/package.json /studio/threejs/package.json
 
-RUN cd /studio/threejs && npm install
+WORKDIR /studio/threejs
 
+RUN npm install
+
+# =====================================
+# 6. COPY PROJECT FILES
+# =====================================
+WORKDIR /studio
+
+COPY blender/ /studio/blender/
+COPY remotion/ /studio/remotion/
+COPY threejs/ /studio/threejs/
+COPY scripts/ /studio/scripts/
+COPY projects/ /studio/projects/
+
+# =====================================
+# 7. MAKE SCRIPTS EXECUTABLE
+# =====================================
+RUN chmod +x /studio/scripts/*.sh
+
+# =====================================
+# 8. DEFAULT WORKING DIRECTORY
+# =====================================
 WORKDIR /studio
 
 CMD ["bash"]
